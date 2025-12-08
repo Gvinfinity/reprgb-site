@@ -1,0 +1,57 @@
+{
+  "persons": [
+    {
+      "id": "1",
+      "name": "John Doe",
+      "email": "john.doe@example.com",
+      "phone": "+1 (555) 123-4567",
+      "department": "Engineering",
+      "createdAt": "2025-01-01T10:00:00Z",
+      "updatedAt": "2025-01-01T10:00:00Z"
+    },
+    {
+      "id": "2",
+      "name": "Jane Smith",
+      "email": "jane.smith@example.com",
+      "phone": "+1 (555) 234-5678",
+      "department": "Marketing",
+      "createdAt": "2025-01-02T11:00:00Z",
+      "updatedAt": "2025-01-02T11:00:00Z"
+    },
+    {
+      "id": "3",
+      "name": "Bob Johnson",
+      "email": "bob.johnson@example.com",
+      "phone": "+1 (555) 345-6789",
+      "department": "Sales",
+      "createdAt": "2025-01-03T12:00:00Z",
+      "updatedAt": "2025-01-03T12:00:00Z"
+    }
+  ],
+  "cameras": [
+    {
+      "id": "1",
+      "name": "Front Entrance",
+      "streamUrl": "https://picsum.photos/800/600?random=1",
+      "status": "online",
+      "location": "Building A - Main Entrance",
+      "lastUpdate": "2025-12-07T10:00:00Z"
+    },
+    {
+      "id": "2",
+      "name": "Parking Lot",
+      "streamUrl": "https://picsum.photos/800/600?random=2",
+      "status": "online",
+      "location": "Parking Area - Level 1",
+      "lastUpdate": "2025-12-07T10:00:00Z"
+    },
+    {
+      "id": "3",
+      "name": "Lobby",
+      "streamUrl": "https://picsum.photos/800/600?random=3",
+      "status": "online",
+      "location": "Building A - Main Lobby",
+      "lastUpdate": "2025-12-07T10:00:00Z"
+    }
+  ]
+}
