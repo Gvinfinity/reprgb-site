@@ -40,4 +40,28 @@ export const personService = {
     });
     return response.data;
   },
+
+  // INCREMENT sleeping misses
+  incrementSleepingMisses: async (id: string): Promise<Person> => {
+    const response = await api.patch<Person>(`${ENDPOINT}/${id}/sleeping-misses/increment`);
+    return response.data;
+  },
+
+  // INCREMENT classes misses
+  incrementClassesMisses: async (id: string): Promise<Person> => {
+    const response = await api.patch<Person>(`${ENDPOINT}/${id}/classes-misses/increment`);
+    return response.data;
+  },
+
+  // DECREMENT sleeping misses
+  decrementSleepingMisses: async (id: string): Promise<Person> => {
+    const response = await api.patch<Person>(`${ENDPOINT}/${id}/sleeping-misses/decrement`);
+    return response.data;
+  },
+
+  // DECREMENT classes misses
+  decrementClassesMisses: async (id: string): Promise<Person> => {
+    const response = await api.patch<Person>(`${ENDPOINT}/${id}/classes-misses/decrement`);
+    return response.data;
+  },
 };

@@ -71,6 +71,46 @@ const PeoplePage: React.FC = () => {
     setShowForm(true);
   };
 
+  const handleIncrementSleeping = async (id: string) => {
+    try {
+      await personService.incrementSleepingMisses(id);
+      await loadPeople();
+    } catch (err) {
+      console.error('Error incrementing sleeping misses:', err);
+      alert('Failed to update sleeping misses');
+    }
+  };
+
+  const handleDecrementSleeping = async (id: string) => {
+    try {
+      await personService.decrementSleepingMisses(id);
+      await loadPeople();
+    } catch (err) {
+      console.error('Error decrementing sleeping misses:', err);
+      alert('Failed to update sleeping misses');
+    }
+  };
+
+  const handleIncrementClasses = async (id: string) => {
+    try {
+      await personService.incrementClassesMisses(id);
+      await loadPeople();
+    } catch (err) {
+      console.error('Error incrementing classes misses:', err);
+      alert('Failed to update classes misses');
+    }
+  };
+
+  const handleDecrementClasses = async (id: string) => {
+    try {
+      await personService.decrementClassesMisses(id);
+      await loadPeople();
+    } catch (err) {
+      console.error('Error decrementing classes misses:', err);
+      alert('Failed to update classes misses');
+    }
+  };
+
   const handleSearch = async (query: string) => {
     setSearchQuery(query);
     if (query.trim() === '') {
@@ -143,6 +183,10 @@ const PeoplePage: React.FC = () => {
           people={people}
           onEdit={handleEdit}
           onDelete={handleDelete}
+          onIncrementSleeping={handleIncrementSleeping}
+          onDecrementSleeping={handleDecrementSleeping}
+          onIncrementClasses={handleIncrementClasses}
+          onDecrementClasses={handleDecrementClasses}
         />
       </div>
     </div>

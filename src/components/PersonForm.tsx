@@ -11,33 +11,46 @@ interface PersonFormProps {
 const PersonForm: React.FC<PersonFormProps> = ({ person, onSubmit, onCancel }) => {
   const [formData, setFormData] = useState<CreatePersonDto>({
     name: '',
-    email: '',
-    phone: '',
-    department: '',
+    color: '#667eea',
+    birthday: '',
+    isHousemate: false,
+    sleepingMisses: 0,
+    classesMisses: 0,
   });
 
   useEffect(() => {
     if (person) {
+      // Convert ISO date to YYYY-MM-DD format for input
+      const birthdayDate = new Date(person.birthday);
+      const formattedBirthday = birthdayDate.toISOString().split('T')[0];
+      
       setFormData({
         name: person.name,
-        email: person.email,
-        phone: person.phone || '',
-        department: person.department || '',
+        color: person.color,
+        birthday: formattedBirthday,
+        isHousemate: person.isHousemate,
+        sleepingMisses: person.sleepingMisses,
+        classesMisses: person.classesMisses,
       });
     }
   }, [person]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
+    const { name, value, type, checked } = e.target;
     setFormData((prev) => ({
       ...prev,
-      [name]: value,
+      [name]: type === 'checkbox' ? checked : value,
     }));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(formData);
+    // Convert date to ISO format for API
+    const submitData = {
+      ...formData,
+      birthday: new Date(formData.birthday).toISOString(),
+    };
+    onSubmit(submitData);
   };
 
   return (
@@ -58,41 +71,80 @@ const PersonForm: React.FC<PersonFormProps> = ({ person, onSubmit, onCancel }) =
         </div>
 
         <div className="form-group">
-          <label htmlFor="email">Email *</label>
+          <label htmlFor="color">Color *</label>
+          <div className="color-input-group">
+            <input
+              type="color"
+              id="color"
+              name="color"
+              value={formData.color}
+              onChange={handleChange}
+              required
+            />
+            <input
+              type="text"
+              value={formData.color}
+              onChange={(e) => setFormData(prev => ({ ...prev, color: e.target.value }))}
+              placeholder="#667eea"
+              className="color-text-input"
+            />
+          </div>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="birthday">Birthday *</label>
           <input
-            type="email"
-            id="email"
-            name="email"
-            value={formData.email}
+            type="date"
+            id="birthday"
+            name="birthday"
+            value={formData.birthday}
             onChange={handleChange}
             required
-            placeholder="email@example.com"
           />
         </div>
 
-        <div className="form-group">
-          <label htmlFor="phone">Phone</label>
-          <input
-            type="tel"
-            id="phone"
-            name="phone"
-            value={formData.phone}
-            onChange={handleChange}
-            placeholder="+1 (555) 123-4567"
-          />
+        <div className="form-group checkbox-group">
+          <label htmlFor="isHousemate" className="checkbox-label">
+            <input
+              type="checkbox"
+              id="isHousemate"
+              name="isHousemate"
+              checked={formData.isHousemate}
+              onChange={handleChange}
+            />
+            <span>Is Housemate</span>
+          </label>
         </div>
 
-        <div className="form-group">
-          <label htmlFor="department">Department</label>
-          <input
-            type="text"
-            id="department"
-            name="department"
-            value={formData.department}
-            onChange={handleChange}
-            placeholder="Engineering, Sales, etc."
-          />
-        </div>
+        {person && (
+          <>
+            <div className="form-group">
+              <label htmlFor="sleepingMisses">Sleeping Misses</label>
+              <input
+                type="number"
+                id="sleepingMisses"
+                name="sleepingMisses"
+                value={formData.sleepingMisses}
+                onChange={handleChange}
+                min="0"
+                placeholder="0"
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="classesMisses">Classes Misses</label>
+              <input
+                type="number"
+                id="classesMisses"
+                name="classesMisses"
+                value={formData.classesMisses}
+                onChange={handleChange}
+                min="0"
+                placeholder="0"
+              />
+            </div>
+          </>
+        )}
 
         <div className="form-actions">
           <button type="button" onClick={onCancel} className="cancel-btn">

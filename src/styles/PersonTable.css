@@ -2,12 +2,13 @@
   background: white;
   border-radius: 12px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  overflow: hidden;
+  overflow-x: auto;
 }
 
 .person-table {
   width: 100%;
   border-collapse: collapse;
+  min-width: 900px;
 }
 
 .person-table thead {
@@ -19,11 +20,13 @@
   padding: 1rem;
   text-align: left;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .person-table td {
   padding: 1rem;
   border-bottom: 1px solid #e0e0e0;
+  vertical-align: middle;
 }
 
 .person-table tbody tr:hover {
@@ -34,14 +37,122 @@
   border-bottom: none;
 }
 
+.color-cell {
+  width: 60px;
+}
+
+.color-indicator {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 2px solid #e0e0e0;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.color-indicator:hover {
+  transform: scale(1.1);
+  border-color: #667eea;
+}
+
 .name-cell {
   font-weight: 600;
   color: #333;
+  min-width: 150px;
+}
+
+.housemate-cell {
+  text-align: center;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.badge-yes {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.badge-no {
+  background: #ffebee;
+  color: #c62828;
+}
+
+.counter-cell {
+  min-width: 160px;
+}
+
+.counter-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.counter-btn {
+  background: #667eea;
+  color: white;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1.2rem;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.counter-btn:hover:not(:disabled) {
+  background: #5568d3;
+  transform: scale(1.1);
+}
+
+.counter-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.counter-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.increment-btn {
+  background: #4caf50;
+}
+
+.increment-btn:hover:not(:disabled) {
+  background: #45a049;
+}
+
+.decrement-btn {
+  background: #f44336;
+}
+
+.decrement-btn:hover:not(:disabled) {
+  background: #da190b;
+}
+
+.counter-value {
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: #333;
+  min-width: 30px;
+  text-align: center;
 }
 
 .actions-cell {
   display: flex;
   gap: 0.5rem;
+  justify-content: center;
 }
 
 .edit-btn,
@@ -77,6 +188,12 @@
   }
 
   .person-table {
-    min-width: 600px;
+    min-width: 900px;
+  }
+
+  .counter-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 1rem;
   }
 }

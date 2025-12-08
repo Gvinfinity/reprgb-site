@@ -1,93 +1,301 @@
 .home-page {
-  min-height: 100vh;
+  min-height: calc(100vh - 70px);
+  background: #87CEEB;
   padding: 2rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
 
 .home-header {
   text-align: center;
   color: white;
-  margin-bottom: 3rem;
+  margin-bottom: 2rem;
 }
 
 .home-header h1 {
-  font-size: 3rem;
+  font-size: 2.5rem;
   margin-bottom: 0.5rem;
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .home-header p {
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   opacity: 0.9;
 }
 
 .home-content {
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
 }
 
-.navigation-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2rem;
-  margin-bottom: 3rem;
-}
-
-.nav-card {
-  background: white;
-  border-radius: 12px;
-  padding: 2rem;
-  text-decoration: none;
-  color: #333;
-  transition: transform 0.3s, box-shadow 0.3s;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
-
-.nav-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 12px rgba(0, 0, 0, 0.2);
-}
-
-.card-icon {
-  font-size: 4rem;
-  margin-bottom: 1rem;
+.loading-message {
   text-align: center;
+  color: white;
+  font-size: 1.5rem;
+  padding: 3rem;
 }
 
-.nav-card h2 {
-  font-size: 1.8rem;
-  margin-bottom: 0.5rem;
-  color: #667eea;
+/* Preview Grid Layout */
+.preview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: start;
 }
 
-.nav-card p {
-  color: #666;
-  font-size: 1rem;
+.left-column {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
 }
 
-.home-info {
+.right-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.preview-card {
   background: white;
   border-radius: 12px;
-  padding: 2rem;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  padding: 1.5rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.info-section h3 {
-  color: #667eea;
+.preview-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.people-preview {
+  height: 100%;
+}
+
+.preview-header {
   margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #f0f0f0;
 }
 
-.info-section p {
+.preview-header h2 {
+  font-size: 1.5rem;
+  color: #333;
+  margin: 0;
+}
+
+.preview-content {
+  padding: 1rem 0;
+}
+
+.no-data {
+  text-align: center;
+  color: #999;
+  padding: 2rem;
+  font-style: italic;
+}
+
+/* Camera Preview Styles */
+.camera-display {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.camera-name {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.camera-location {
   color: #666;
+  font-size: 0.95rem;
+}
+
+.camera-status {
+  display: inline-block;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  width: fit-content;
+}
+
+.status-online {
+  background: #4caf50;
+  color: white;
+}
+
+.status-offline {
+  background: #f44336;
+  color: white;
+}
+
+.status-error {
+  background: #ff9800;
+  color: white;
+}
+
+.camera-stream-placeholder {
+  background: #87CEEB;
+  border-radius: 8px;
+  padding: 3rem;
+  text-align: center;
+  color: white;
+  margin-top: 1rem;
+}
+
+.camera-stream-placeholder span {
+  font-size: 3rem;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.camera-stream-placeholder p {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+/* Quote Preview Styles */
+.quote-display {
+  padding: 1rem;
+}
+
+.quote-text {
+  font-size: 1.3rem;
+  font-style: italic;
+  color: #333;
+  margin: 0 0 1rem 0;
   line-height: 1.6;
+  border-left: 4px solid #667eea;
+  padding-left: 1rem;
+}
+
+.quote-author {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #667eea;
+  text-align: right;
+}
+
+.quote-date {
+  font-size: 0.9rem;
+  color: #999;
+  text-align: right;
+  margin-top: 0.5rem;
+}
+
+/* People Summary Table Styles */
+.people-summary-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.people-summary-table thead {
+  background: #87CEEB;
+  color: white;
+}
+
+.people-summary-table th {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 600;
+}
+
+.people-summary-table td {
+  padding: 1rem;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.people-summary-table tbody tr:hover {
+  background: #f9f9f9;
+}
+
+.person-name {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-weight: 500;
+}
+
+.color-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #ddd;
+}
+
+.counter-value {
+  text-align: center;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: #667eea;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .preview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .right-column {
+    order: -1;
+  }
 }
 
 @media (max-width: 768px) {
+  .home-page {
+    padding: 1rem;
+  }
+
   .home-header h1 {
     font-size: 2rem;
   }
 
-  .navigation-cards {
-    grid-template-columns: 1fr;
+  .home-header p {
+    font-size: 1rem;
+  }
+
+  .preview-grid {
+    gap: 1rem;
+  }
+
+  .preview-card {
+    padding: 1rem;
+  }
+
+  .preview-header h2 {
+    font-size: 1.2rem;
+  }
+
+  .people-summary-table {
+    font-size: 0.9rem;
+  }
+
+  .people-summary-table th,
+  .people-summary-table td {
+    padding: 0.7rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .people-summary-table {
+    font-size: 0.8rem;
+  }
+
+  .people-summary-table th,
+  .people-summary-table td {
+    padding: 0.5rem;
+  }
+
+  .color-dot {
+    width: 15px;
+    height: 15px;
+  }
+
+  .quote-text {
+    font-size: 1.1rem;
+  }
+
+  .camera-stream-placeholder {
+    padding: 2rem;
   }
 }
