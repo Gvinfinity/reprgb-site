@@ -1,17 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { personService } from '../services/personService';
+import { leaderboardService } from '../services/leaderboardService';
 import { Person, CreatePersonDto } from '../models/Person';
+import { Leaderboard } from '../models/Leaderboard';
 import PersonTable from '../components/PersonTable';
 import PersonForm from '../components/PersonForm';
 import '../styles/PeoplePage.css';
 
 const PeoplePage: React.FC = () => {
   const [people, setPeople] = useState<Person[]>([]);
+  const [leaderboards, setLeaderboards] = useState<Leaderboard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editingPerson, setEditingPerson] = useState<Person | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     loadPeople();
@@ -21,8 +23,12 @@ const PeoplePage: React.FC = () => {
     try {
       setLoading(true);
       setError(null);
-      const data = await personService.getAll();
-      setPeople(data);
+      const [peopleData, leaderboardData] = await Promise.all([
+        personService.getAll(),
+        leaderboardService.getAll().catch(() => [])
+      ]);
+      setPeople(Array.isArray(peopleData) ? peopleData : []);
+      setLeaderboards(Array.isArray(leaderboardData) ? leaderboardData : []);
     } catch (err) {
       setError('Failed to load people data. Please check your connection.');
       console.error('Error loading people:', err);
@@ -71,60 +77,6 @@ const PeoplePage: React.FC = () => {
     setShowForm(true);
   };
 
-  const handleIncrementSleeping = async (id: string) => {
-    try {
-      await personService.incrementSleepingMisses(id);
-      await loadPeople();
-    } catch (err) {
-      console.error('Error incrementing sleeping misses:', err);
-      alert('Failed to update sleeping misses');
-    }
-  };
-
-  const handleDecrementSleeping = async (id: string) => {
-    try {
-      await personService.decrementSleepingMisses(id);
-      await loadPeople();
-    } catch (err) {
-      console.error('Error decrementing sleeping misses:', err);
-      alert('Failed to update sleeping misses');
-    }
-  };
-
-  const handleIncrementClasses = async (id: string) => {
-    try {
-      await personService.incrementClassesMisses(id);
-      await loadPeople();
-    } catch (err) {
-      console.error('Error incrementing classes misses:', err);
-      alert('Failed to update classes misses');
-    }
-  };
-
-  const handleDecrementClasses = async (id: string) => {
-    try {
-      await personService.decrementClassesMisses(id);
-      await loadPeople();
-    } catch (err) {
-      console.error('Error decrementing classes misses:', err);
-      alert('Failed to update classes misses');
-    }
-  };
-
-  const handleSearch = async (query: string) => {
-    setSearchQuery(query);
-    if (query.trim() === '') {
-      loadPeople();
-    } else {
-      try {
-        const results = await personService.search(query);
-        setPeople(results);
-      } catch (err) {
-        console.error('Error searching people:', err);
-      }
-    }
-  };
-
   const handleCancelForm = () => {
     setShowForm(false);
     setEditingPerson(null);
@@ -143,13 +95,6 @@ const PeoplePage: React.FC = () => {
       <header className="people-header">
         <h1>People Management</h1>
         <div className="header-actions">
-          <input
-            type="text"
-            placeholder="Search people..."
-            value={searchQuery}
-            onChange={(e) => handleSearch(e.target.value)}
-            className="search-input"
-          />
           <button onClick={() => setShowForm(true)} className="add-btn">
             ➕ Add Person
           </button>
@@ -181,12 +126,9 @@ const PeoplePage: React.FC = () => {
       <div className="people-content">
         <PersonTable
           people={people}
+          leaderboards={leaderboards}
           onEdit={handleEdit}
           onDelete={handleDelete}
-          onIncrementSleeping={handleIncrementSleeping}
-          onDecrementSleeping={handleDecrementSleeping}
-          onIncrementClasses={handleIncrementClasses}
-          onDecrementClasses={handleDecrementClasses}
         />
       </div>
     </div>

@@ -1,30 +1,23 @@
-// Model for Person entity
+// Model for Person entity matching API spec
 export interface Person {
   id: string;
   name: string;
-  color: string;
-  birthday: string; // ISO 8601 date string
+  dateOfBirth: string; // ISO 8601 date string
+  color?: string;
   isHousemate: boolean;
-  sleepingMisses: number; // Count of days slept outside
-  classesMisses: number; // Count of classes missed
-  createdAt?: string;
-  updatedAt?: string;
 }
 
 export interface CreatePersonDto {
+  id: string;
   name: string;
-  color: string;
-  birthday: string;
-  isHousemate: boolean;
-  sleepingMisses?: number;
-  classesMisses?: number;
+  dateOfBirth: string;
+  color?: string;
+  isHousemate?: boolean;
 }
 
 export interface UpdatePersonDto {
   name?: string;
-  color?: string;
-  birthday?: string;
+  dateOfBirth?: string;
+  color?: string | null;
   isHousemate?: boolean;
-  sleepingMisses?: number;
-  classesMisses?: number;
 }

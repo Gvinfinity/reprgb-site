@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import NavigationBar from '../components/NavigationBar';
 import { cameraService } from '../services/cameraService';
 import { personService } from '../services/personService';
+import { leaderboardService } from '../services/leaderboardService';
 import { quoteService } from '../services/quoteService';
 import { Camera } from '../models/Camera';
 import { Person } from '../models/Person';
+import { Leaderboard } from '../models/Leaderboard';
 import { Quote } from '../models/Quote';
 import '../styles/HomePage.css';
 
@@ -12,6 +14,7 @@ const HomePage: React.FC = () => {
   const [randomCamera, setRandomCamera] = useState<Camera | null>(null);
   const [randomQuote, setRandomQuote] = useState<Quote | null>(null);
   const [people, setPeople] = useState<Person[]>([]);
+  const [leaderboards, setLeaderboards] = useState<Leaderboard[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -23,10 +26,11 @@ const HomePage: React.FC = () => {
       setLoading(true);
       
       // Load all data in parallel
-      const [camerasData, quotesData, peopleData] = await Promise.all([
+      const [camerasData, quotesData, peopleData, leaderboardData] = await Promise.all([
         cameraService.getAll().catch(() => []),
         quoteService.getAll().catch(() => []),
         personService.getAll().catch(() => []),
+        leaderboardService.getAll().catch(() => []),
       ]);
 
       // Get random camera
@@ -42,12 +46,23 @@ const HomePage: React.FC = () => {
       }
 
       // Set people data
-      setPeople(peopleData);
+      setPeople(Array.isArray(peopleData) ? peopleData : []);
+      setLeaderboards(Array.isArray(leaderboardData) ? leaderboardData : []);
     } catch (error) {
       console.error('Error loading home data:', error);
     } finally {
       setLoading(false);
     }
+  };
+
+  const getCurrentSemesterLeaderboard = (personId: string): Leaderboard | null => {
+    const personLeaderboards = leaderboards.filter(lb => lb.personId === personId);
+    if (personLeaderboards.length === 0) return null;
+    
+    // Sort by semester date descending and get the most recent one
+    return personLeaderboards.sort((a, b) => 
+      new Date(b.semester).getTime() - new Date(a.semester).getTime()
+    )[0];
   };
 
   return (
@@ -79,7 +94,7 @@ const HomePage: React.FC = () => {
                           <div className="camera-location">📍 {randomCamera.location}</div>
                         )}
                         <div className={`camera-status status-${randomCamera.status}`}>
-                          {randomCamera.status.toUpperCase()}
+                          {randomCamera.status}
                         </div>
                         <div className="camera-stream-placeholder">
                           <span>🎥</span>
@@ -130,19 +145,22 @@ const HomePage: React.FC = () => {
                           </tr>
                         </thead>
                         <tbody>
-                          {people.map((person) => (
-                            <tr key={person.id}>
-                              <td className="person-name">
-                                <span 
-                                  className="color-dot" 
-                                  style={{ backgroundColor: person.color }}
-                                ></span>
-                                {person.name}
-                              </td>
-                              <td className="counter-value">{person.classesMisses}</td>
-                              <td className="counter-value">{person.sleepingMisses}</td>
-                            </tr>
-                          ))}
+                          {people.map((person) => {
+                            const currentLeaderboard = getCurrentSemesterLeaderboard(person.id);
+                            return (
+                              <tr key={person.id}>
+                                <td className="person-name">
+                                  <span 
+                                    className="color-dot" 
+                                    style={{ backgroundColor: person.color }}
+                                  ></span>
+                                  {person.name}
+                                </td>
+                                <td className="counter-value">{currentLeaderboard?.classMisses.length || 0}</td>
+                                <td className="counter-value">{currentLeaderboard?.sleepingMisses.length || 0}</td>
+                              </tr>
+                            );
+                          })}
                         </tbody>
                       </table>
                     </div>

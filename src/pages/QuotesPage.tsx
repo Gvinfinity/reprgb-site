@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import NavigationBar from '../components/NavigationBar';
 import { quoteService } from '../services/quoteService';
 import { Quote } from '../models/Quote';

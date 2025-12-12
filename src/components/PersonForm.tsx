@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Person, CreatePersonDto } from '../models/Person';
 import '../styles/PersonForm.css';
 
@@ -10,27 +10,25 @@ interface PersonFormProps {
 
 const PersonForm: React.FC<PersonFormProps> = ({ person, onSubmit, onCancel }) => {
   const [formData, setFormData] = useState<CreatePersonDto>({
+    id: crypto.randomUUID(),
     name: '',
     color: '#667eea',
-    birthday: '',
+    dateOfBirth: '',
     isHousemate: false,
-    sleepingMisses: 0,
-    classesMisses: 0,
   });
 
   useEffect(() => {
     if (person) {
       // Convert ISO date to YYYY-MM-DD format for input
-      const birthdayDate = new Date(person.birthday);
-      const formattedBirthday = birthdayDate.toISOString().split('T')[0];
+      const dateOfBirthDate = new Date(person.dateOfBirth);
+      const formattedDateOfBirth = dateOfBirthDate.toISOString().split('T')[0];
       
       setFormData({
+        id: person.id,
         name: person.name,
-        color: person.color,
-        birthday: formattedBirthday,
+        color: person.color || '#667eea',
+        dateOfBirth: formattedDateOfBirth,
         isHousemate: person.isHousemate,
-        sleepingMisses: person.sleepingMisses,
-        classesMisses: person.classesMisses,
       });
     }
   }, [person]);
@@ -48,7 +46,7 @@ const PersonForm: React.FC<PersonFormProps> = ({ person, onSubmit, onCancel }) =
     // Convert date to ISO format for API
     const submitData = {
       ...formData,
-      birthday: new Date(formData.birthday).toISOString(),
+      dateOfBirth: new Date(formData.dateOfBirth).toISOString(),
     };
     onSubmit(submitData);
   };
@@ -92,12 +90,12 @@ const PersonForm: React.FC<PersonFormProps> = ({ person, onSubmit, onCancel }) =
         </div>
 
         <div className="form-group">
-          <label htmlFor="birthday">Birthday *</label>
+          <label htmlFor="dateOfBirth">Date of Birth *</label>
           <input
             type="date"
-            id="birthday"
-            name="birthday"
-            value={formData.birthday}
+            id="dateOfBirth"
+            name="dateOfBirth"
+            value={formData.dateOfBirth}
             onChange={handleChange}
             required
           />
@@ -115,36 +113,6 @@ const PersonForm: React.FC<PersonFormProps> = ({ person, onSubmit, onCancel }) =
             <span>Is Housemate</span>
           </label>
         </div>
-
-        {person && (
-          <>
-            <div className="form-group">
-              <label htmlFor="sleepingMisses">Sleeping Misses</label>
-              <input
-                type="number"
-                id="sleepingMisses"
-                name="sleepingMisses"
-                value={formData.sleepingMisses}
-                onChange={handleChange}
-                min="0"
-                placeholder="0"
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="classesMisses">Classes Misses</label>
-              <input
-                type="number"
-                id="classesMisses"
-                name="classesMisses"
-                value={formData.classesMisses}
-                onChange={handleChange}
-                min="0"
-                placeholder="0"
-              />
-            </div>
-          </>
-        )}
 
         <div className="form-actions">
           <button type="button" onClick={onCancel} className="cancel-btn">

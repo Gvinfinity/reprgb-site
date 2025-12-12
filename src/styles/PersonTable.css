@@ -83,6 +83,21 @@
   color: #c62828;
 }
 
+.badge-warning {
+  background: #fff3e0;
+  color: #e65100;
+}
+
+.badge-danger {
+  background: #ffebee;
+  color: #c62828;
+}
+
+.misses-cell {
+  text-align: center;
+  min-width: 100px;
+}
+
 .counter-cell {
   min-width: 160px;
 }

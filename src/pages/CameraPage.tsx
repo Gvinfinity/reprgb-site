@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { cameraService } from '../services/cameraService';
 import { Camera } from '../models/Camera';
 import CameraView from '../components/CameraView';
