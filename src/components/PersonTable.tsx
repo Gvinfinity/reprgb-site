@@ -1,6 +1,6 @@
-import { Person } from '../models/Person';
-import { Leaderboard } from '../models/Leaderboard';
-import '../styles/PersonTable.css';
+import { Person } from "../models/Person";
+import { Leaderboard } from "../models/Leaderboard";
+import "../styles/PersonTable.css";
 
 interface PersonTableProps {
   people: Person[];
@@ -9,18 +9,23 @@ interface PersonTableProps {
   onDelete: (id: string) => void;
 }
 
-const PersonTable: React.FC<PersonTableProps> = ({ 
-  people, 
+const PersonTable: React.FC<PersonTableProps> = ({
+  people,
   leaderboards,
-  onEdit, 
-  onDelete
+  onEdit,
+  onDelete,
 }) => {
+  const getCurrentSemesterLeaderboard = (personId: string) =>
+    leaderboards
+      .filter((item) => item.personId === personId)
+      .sort((a, b) => b.semester.localeCompare(a.semester))[0];
+
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { 
-      year: 'numeric', 
-      month: 'short', 
-      day: 'numeric' 
+    return date.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
     });
   };
 
@@ -52,17 +57,19 @@ const PersonTable: React.FC<PersonTableProps> = ({
             return (
               <tr key={person.id}>
                 <td className="color-cell">
-                  <div 
-                    className="color-indicator" 
-                    style={{ backgroundColor: person.color || '#667eea' }}
-                    title={person.color || 'No color'}
+                  <div
+                    className="color-indicator"
+                    style={{ backgroundColor: person.color || "#667eea" }}
+                    title={person.color || "No color"}
                   />
                 </td>
                 <td className="name-cell">{person.name}</td>
                 <td>{formatDate(person.dateOfBirth)}</td>
                 <td className="housemate-cell">
-                  <span className={`badge ${person.isHousemate ? 'badge-yes' : 'badge-no'}`}>
-                    {person.isHousemate ? '✓ Yes' : '✗ No'}
+                  <span
+                    className={`badge ${person.isHousemate ? "badge-yes" : "badge-no"}`}
+                  >
+                    {person.isHousemate ? "✓ Yes" : "✗ No"}
                   </span>
                 </td>
                 <td className="misses-cell">

@@ -1,39 +1,11 @@
-import axios from 'axios';
-
-// Base API configuration
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api';
-
-export const api = axios.create({
-  baseURL: API_BASE_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-});
-
-// Request interceptor for adding auth tokens if needed
-api.interceptors.request.use(
-  (config) => {
-    // You can add auth tokens here
-    // const token = localStorage.getItem('token');
-    // if (token) {
-    //   config.headers.Authorization = `Bearer ${token}`;
-    // }
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  }
-);
-
-// Response interceptor for handling errors
-api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    // Handle common errors here
-    if (error.response?.status === 401) {
-      // Handle unauthorized access
-      console.error('Unauthorized access');
-    }
-    return Promise.reject(error);
-  }
-);
+import axios from "axios";
+export const api = axios.create({ baseURL: "/api/v1", withCredentials: true });
+export function apiMessage(error: unknown): string {
+  if (axios.isAxiosError(error))
+    return (
+      error.response?.data?.error || "Não foi possível conectar ao servidor."
+    );
+  return error instanceof Error
+    ? error.message
+    : "Não foi possível concluir a operação.";
+}

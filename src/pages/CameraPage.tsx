@@ -1,108 +1,82 @@
-import { useState, useEffect } from 'react';
-import { cameraService } from '../services/cameraService';
-import { Camera } from '../models/Camera';
-import CameraView from '../components/CameraView';
-import '../styles/CameraPage.css';
-
-const CameraPage: React.FC = () => {
-  const [cameras, setCameras] = useState<Camera[]>([]);
-  const [selectedCamera, setSelectedCamera] = useState<Camera | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    loadCameras();
-  }, []);
-
-  const loadCameras = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const data = await cameraService.getAll();
-      setCameras(data);
-      if (data.length > 0) {
-        setSelectedCamera(data[0]);
-      }
-    } catch (err) {
-      setError('Failed to load cameras. Please check your connection.');
-      console.error('Error loading cameras:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleCameraSelect = (camera: Camera) => {
-    setSelectedCamera(camera);
-  };
-
-  if (loading) {
-    return (
-      <div className="camera-page">
-        <div className="loading">Loading cameras...</div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="camera-page">
-        <div className="error-message">
-          <p>{error}</p>
-          <button onClick={loadCameras}>Retry</button>
-        </div>
-      </div>
-    );
-  }
-
+import { useState } from "react";
+import { Maximize2 } from "lucide-react";
+import { useHouse } from "../state/HouseContext";
+import { Link } from "react-router-dom";
+import { Camera } from "../models/Camera";
+import CameraView from "../components/CameraView";
+import Dialog from "../components/Dialog";
+import { PageHeading, StatusBadge } from "../components/UI";
+export default function CameraPage() {
+  const { cameras, user } = useHouse();
+  const [enabled, setEnabled] = useState<Record<string, boolean>>({});
+  const [selected, setSelected] = useState<Camera | null>(null);
   return (
-    <div className="camera-page">
-      <header className="camera-header">
-        <h1>Camera Monitoring</h1>
-        <button onClick={loadCameras} className="refresh-btn">
-          🔄 Refresh
-        </button>
-      </header>
-
-      <div className="camera-content">
-        <aside className="camera-list">
-          <h2>Available Cameras</h2>
-          {cameras.length === 0 ? (
-            <p className="no-cameras">No cameras available</p>
-          ) : (
-            <ul>
-              {cameras.map((camera) => (
-                <li
-                  key={camera.id}
-                  className={`camera-item ${selectedCamera?.id === camera.id ? 'active' : ''}`}
-                  onClick={() => handleCameraSelect(camera)}
-                >
-                  <div className="camera-item-info">
-                    <span className="camera-name">{camera.name}</span>
-                    <span className={`camera-status status-${camera.status}`}>
-                      {camera.status}
-                    </span>
-                  </div>
-                  {camera.location && (
-                    <span className="camera-location">{camera.location}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </aside>
-
-        <main className="camera-viewer">
-          {selectedCamera ? (
-            <CameraView camera={selectedCamera} />
-          ) : (
-            <div className="no-selection">
-              <p>Select a camera to view the stream</p>
-            </div>
-          )}
-        </main>
+    <>
+      <PageHeading
+        title="Câmeras"
+        action={<span className="count-label">{cameras.length} câmeras</span>}
+      />
+      <div className="info-strip">
+        Ative somente as câmeras que deseja acompanhar.
       </div>
-    </div>
+      {!user && (
+        <Link className="button" to="/login">
+          Entre para ver as câmeras
+        </Link>
+      )}
+      {user && !cameras.length && <p>Nenhuma câmera configurada.</p>}
+      <div className="camera-grid">
+        {cameras.map((camera, index) => (
+          <article className="panel camera-card" key={camera.id}>
+            <div className="camera-card-title">
+              <span className="camera-number">0{index + 1}</span>
+              <div>
+                <h2>{camera.name}</h2>
+                <p>{camera.location}</p>
+              </div>
+              <StatusBadge tone={camera.status === "online" ? "green" : ""}>
+                {camera.status === "online" ? "Disponível" : "Offline"}
+              </StatusBadge>
+            </div>
+            <CameraView
+              camera={camera}
+              enabled={!!enabled[camera.id] && selected?.id !== camera.id}
+            />
+            <button
+              className="button camera-toggle"
+              aria-pressed={!!enabled[camera.id]}
+              aria-label={`Visualizar ${camera.name}`}
+              onClick={() =>
+                setEnabled((current) => ({
+                  ...current,
+                  [camera.id]: !current[camera.id],
+                }))
+              }
+            >
+              {enabled[camera.id]
+                ? "Desativar visualização"
+                : "Ativar visualização"}
+            </button>
+            <button
+              className="camera-expand"
+              onClick={() => setSelected(camera)}
+            >
+              Ampliar câmera
+              <Maximize2 size={15} />
+            </button>
+          </article>
+        ))}
+      </div>
+      {selected && user && (
+        <Dialog
+          title={selected.name}
+          onClose={() => setSelected(null)}
+          className="camera-dialog"
+        >
+          <CameraView camera={selected} />
+          <p className="dialog-description">{selected.location} · Frigate</p>
+        </Dialog>
+      )}
+    </>
   );
-};
-
-export default CameraPage;
+}

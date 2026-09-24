@@ -2,8 +2,8 @@
 export interface Camera {
   id: string;
   name: string;
-  streamUrl: string;
-  status: 'online' | 'offline' | 'error';
+  streamUrl?: string;
+  status: "online" | "offline" | "error";
   location?: string;
   lastUpdate?: string;
 }

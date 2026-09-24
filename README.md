@@ -1,70 +1,58 @@
-# Getting Started with Create React App
+# REP RGB frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Portuguese household frontend built with React, TypeScript, Vite and React Router. It connects to the sibling `../reprgb-site-backend` API; PostgreSQL is the source of truth. There are no demo sessions, browser-local mutations or silent sample-data fallback.
 
-## Available Scripts
+## Run
 
-In the project directory, you can run:
+Use Node 24 LTS. Start the backend and apply its migrations first; see [backend setup](../reprgb-site-backend/README.md).
 
-### `npm start`
+```sh
+npm ci
+npm run dev
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Open `http://localhost:3000`. Vite forwards `/api` and WebSockets to `http://127.0.0.1:3001`. No frontend API keys or credentials are needed. For local HTTPS deployment, use the backend's Compose configuration and Caddy; see [deployment](DEPLOYMENT.md).
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```sh
+npm run build
+npm run test -- --run
+```
 
-### `npm test`
+The backend's `npm run test:browser` runs the built frontend against an isolated real database and a Frigate-compatible MSE source. It requires Chromium and ffmpeg. It checks multi-browser persistence, task flows, real video decoding/cleanup and responsive direct routes.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Pages and permissions
 
-### `npm run build`
+- **Início**: rotating/fading quotes, one selectable camera, outstanding weekly/overdue tasks, and the next CineRGB screening.
+- **Câmeras**: authenticated MSE playback through the server's Frigate proxy. Grid feeds start disabled. Expanded viewing suspends that grid feed; disabling, navigation and logout release resources. Codec/connection failures show explicit status and retry controls.
+- **Quotes**: public accent-insensitive search. Administrators can create/edit/delete and upload TXT files. Uploads are saved as **Aguardando parser**, with history and previews; they do not automatically create quotes.
+- **CineRGB**: upcoming and past screenings, local scheduling, poster fallback and TMDB attribution. Administrators can search TMDB or enter films manually and edit sessions.
+- **Tarefas**: a to-do tray above resident columns, drag/drop plus keyboard-accessible assignment controls, recurrence/location, completion time/weight and a collapsible history. Residents can claim tasks for themselves, return their own tasks, complete them and correct their own history. Administrators manage definitions and assignments freely.
+- **Admin**: resident profiles, invitation links/history, account activation/session revocation and browser-data import. Login and invitation-only registration use real cookie sessions; account identity and role are always assigned by the server.
+- `/people` remains available to administrators for legacy people/leaderboard features.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+The shared provider refreshes after writes, on focus and every 30 seconds while visible. Failed writes keep forms open with errors; version conflicts require refreshing and reviewing the current data. The UI does not substitute demonstration data when APIs fail.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Migrating previous browser data
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+`reprgb.demo.v3` remains untouched. Open **Exportar dados anteriores** on the browser/origin that holds your old data before moving to a new hostname. Export JSON, create real residents (including inactive historical profiles if needed), then use **Admin → Importar dados do navegador** to map identities, preview conflicts and confirm the transactional import. TXT quote uploads are a separate, parser-pending flow.
 
-### `npm run eject`
+The old `demoService` and fixtures remain for migration/test compatibility only; application state no longer reads or writes them. Bundled demonstration posters remain available for imported screenings. Camera sample images are not used as live feeds.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Integration boundaries
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+`services/api.ts` defines the same-origin API client. `state/HouseContext.tsx` owns shared server state. Backend `/api/v1` endpoints enforce permissions and task concurrency, independently of visible UI controls. `CameraView.tsx` owns bounded MSE buffering, retries and lifecycle cleanup. Household dates use `America/Sao_Paulo`; completion timestamps are UTC. TMDB and Frigate credentials belong exclusively in backend environment configuration.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+The quote parser/AI implementation, SMTP delivery and internet-facing deployment are deliberately deferred. Real Frigate playback requires the configured stream mappings, authentication mode and certificate trust described in the backend documentation.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Tasks imported from Notion display their exact day interval and **Peso de referência** in hours. Administrators can edit both in the task dialog using **A cada N dias** and **Peso de referência (horas)**. This reference value stays separate from actual completion minutes. Blank source periodicities become exceptional one-off tasks; missing weights display **Peso não informado**.
 
-## Learn More
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Completed tasks can be reopened from **Mostrar concluídas → Voltar para tarefas a fazer**.
+The versioned `POST /api/v1/tasks/:id/reopen` returns the latest completed occurrence
+to the unassigned list with its original deadline (overdue if that date has passed),
+without deleting completion records, durations, or changing recurrence anchors.
+Admins can reopen any non-archived completed task; residents can reopen their own
+latest completion unless the task has since been assigned to another resident.
+Repeated reopening of the same pending occurrence returns 409; reopening is audited.
+The to-do pool can be collapsed independently of resident columns; its count and
+drop target stay visible. Returning a task to the pool expands it automatically.
